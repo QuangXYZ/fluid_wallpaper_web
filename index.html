@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Live Wallpaper – Interactive 3D Fluid, Water Ripples & Koi Pond | KasumiLabs</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="description"
+        content="Fluid Live Wallpaper transforms your Android screen into 22 interactive 3D physics worlds, refracted water ripples, and living koi ponds. Reacts to touch, tilt gravity, charging, and live music beats. 100% offline by KasumiLabs.">
+    <meta name="keywords"
+        content="fluid live wallpaper, 3D water ripples, koi pond live wallpaper, interactive fluid simulation, OpenGL ES 3.0 wallpaper, music reactive wallpaper, KasumiLabs">
+    <meta property="og:title" content="Fluid Live Wallpaper – Interactive 3D Fluid & Water Ripples">
+    <meta property="og:description"
+        content="Paint with living light, send crystal ripples over swimming Koi fish, and sync your screen to music beats. 22 GPU physics worlds.">
+    <meta property="og:image" content="images/store_preview.png">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #7B61FF;
+            --primary-light: #A78BFA;
+            --primary-dark: #5B21B6;
+            --secondary: #00C6FF;
+            --mint: #00F5A0;
+            --pink: #FF2A85;
+            --amber: #FFB800;
+            --bg-dark: #06060C;
+            --bg-card: #0E0E18;
+            --bg-card2: #151524;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --border: rgba(123, 97, 255, 0.22);
+            --glow: rgba(123, 97, 255, 0.45);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===================== INTERACTIVE WATER DROP BACKGROUND ===================== */
+        #fluid-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.88;
+        }
+
+        .bg-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 55% at 20% 0%, rgba(0, 198, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(ellipse 65% 50% at 80% 100%, rgba(0, 245, 160, 0.12) 0%, transparent 65%),
+                linear-gradient(180deg, rgba(5, 8, 16, 0.42) 0%, rgba(5, 8, 16, 0.62) 55%, rgba(5, 8, 16, 0.78) 100%);
+            pointer-events: none;
+        }
+
+        .mesh-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(123, 97, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(123, 97, 255, 0.035) 1px, transparent 1px);
+            background-size: 64px 64px;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===================== NAV ===================== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 15px 0;
+            background: rgba(6, 6, 12, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(123, 97, 255, 0.14);
+            transition: all 0.3s ease;
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 0 22px var(--glow);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.22rem;
+            background: linear-gradient(135deg, #fff 20%, var(--primary-light) 65%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white !important;
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-weight: 700 !important;
+            box-shadow: 0 0 22px rgba(123, 97, 255, 0.45);
+            transition: all 0.25s !important;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 32px rgba(0, 198, 255, 0.55) !important;
+        }
+
+        /* ===================== HERO ===================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 128px 0 84px;
+            position: relative;
+        }
+
+        .hero-inner {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(123, 97, 255, 0.14);
+            border: 1px solid rgba(0, 245, 160, 0.35);
+            padding: 7px 16px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: var(--mint);
+            margin-bottom: 24px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--mint);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--mint);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.35); }
+        }
+
+        .hero-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2.6rem, 5.2vw, 4.2rem);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #FF6BB5 0%, #A78BFA 48%, #00F5A0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-text-cyan {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--mint) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.12rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.72;
+            max-width: 560px;
+        }
+
+        /* Live Fluid Preset Bar in Hero */
+        .fluid-mode-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 34px;
+            padding: 10px 14px;
+            background: rgba(14, 14, 24, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            width: fit-content;
+        }
+
+        .fluid-mode-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-right: 4px;
+        }
+
+        .mode-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-pill:hover {
+            background: rgba(123, 97, 255, 0.25);
+            border-color: var(--primary-light);
+        }
+
+        .mode-pill.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 0 16px rgba(0, 198, 255, 0.4);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--primary), #0099FF);
+            color: white;
+            padding: 16px 30px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            box-shadow: 0 0 32px rgba(123, 97, 255, 0.5);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 42px rgba(0, 198, 255, 0.65);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            padding: 16px 28px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 32px;
+            margin-top: 46px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            border-left: 2px solid var(--mint);
+            padding-left: 16px;
+        }
+
+        .stat-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Interactive Phone Card in Hero */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .interactive-phone-card {
+            position: relative;
+            width: 350px;
+            height: 670px;
+            border-radius: 44px;
+            background: #080A12;
+            padding: 12px;
+            box-shadow:
+                0 0 0 2px rgba(185, 205, 240, 0.35),
+                0 35px 90px rgba(0, 0, 0, 0.75),
+                0 0 85px rgba(123, 97, 255, 0.32);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .phone-screen-wrap {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 34px;
+            overflow: hidden;
+            background: #05070E;
+            cursor: crosshair;
+        }
+
+        #phone-fluid-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .phone-island {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 106px;
+            height: 26px;
+            background: #040508;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .phone-hud-pill {
+            position: absolute;
+            top: 52px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            background: rgba(12, 14, 24, 0.76);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .phone-hint-pill {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            padding: 8px 16px;
+            background: rgba(12, 14, 24, 0.82);
+            border: 1px solid rgba(0, 245, 160, 0.4);
+            border-radius: 100px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--mint);
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===================== STORE SHOWCASE (6 3D PANELS) ===================== */
+        .section {
+            padding: 100px 0;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2.8px;
+            color: var(--mint);
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.9rem);
+            font-weight: 900;
+            line-height: 1.16;
+            margin-bottom: 16px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 600px;
+        }
+
+        .section-header {
+            margin-bottom: 56px;
+        }
+
+        .store-strip {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 16px;
+        }
+
+        .store-card {
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: var(--bg-card);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s;
+        }
+
+        .store-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--secondary);
+            box-shadow: 0 28px 65px rgba(0, 198, 255, 0.28);
+        }
+
+        .store-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* ===================== FEATURES ===================== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: rgba(14, 14, 24, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 198, 255, 0.5);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), 0 0 30px rgba(123, 97, 255, 0.16);
+        }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .icon-purple { background: rgba(123, 97, 255, 0.2); }
+        .icon-cyan { background: rgba(0, 198, 255, 0.2); }
+        .icon-amber { background: rgba(255, 184, 0, 0.2); }
+        .icon-emerald { background: rgba(0, 245, 160, 0.2); }
+        .icon-rose { background: rgba(255, 42, 133, 0.2); }
+        .icon-indigo { background: rgba(99, 102, 241, 0.2); }
+
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+
+        /* ===================== LIVE WALLPAPER SCENES GALLERY ===================== */
+        .scenes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .scene-card {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            aspect-ratio: 9 / 14;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.35s ease;
+        }
+
+        .scene-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--mint);
+            box-shadow: 0 22px 50px rgba(0, 245, 160, 0.22);
+        }
+
+        .scene-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .scene-card:hover img {
+            transform: scale(1.06);
+        }
+
+        .scene-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0) 45%, rgba(4,6,14,0.92) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px;
+        }
+
+        .scene-badge {
+            align-self: flex-start;
+            background: rgba(6, 8, 16, 0.78);
+            border: 1px solid rgba(0, 245, 160, 0.45);
+            color: var(--mint);
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 100px;
+            letter-spacing: 0.7px;
+        }
+
+        .scene-info h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .scene-info p {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* ===================== 22 WORLDS TAGS ===================== */
+        .worlds-box {
+            background: rgba(14, 14, 24, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 52px;
+        }
+
+        .worlds-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .world-tag {
+            background: rgba(123, 97, 255, 0.14);
+            border: 1px solid rgba(123, 97, 255, 0.28);
+            color: #E2E8F0;
+            padding: 9px 18px;
+            border-radius: 100px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .world-tag:hover {
+            background: rgba(0, 198, 255, 0.24);
+            border-color: var(--secondary);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* ===================== PRIVACY & TRUST ===================== */
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .trust-card {
+            background: rgba(14, 14, 24, 0.85);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+
+        .trust-card:hover {
+            border-color: rgba(0, 245, 160, 0.45);
+            transform: translateY(-4px);
+        }
+
+        .trust-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .trust-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .trust-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ===================== ABOUT PUBLISHER ===================== */
+        .publisher-section {
+            padding: 100px 0;
+        }
+
+        .publisher-card {
+            background: rgba(14, 14, 24, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 56px;
+            align-items: center;
+        }
+
+        .publisher-logo {
+            width: 76px;
+            height: 76px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            margin-bottom: 22px;
+            box-shadow: 0 0 36px rgba(123, 97, 255, 0.4);
+        }
+
+        .publisher-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .publisher-tagline {
+            color: var(--mint);
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .publisher-desc {
+            color: var(--text-secondary);
+            line-height: 1.78;
+            margin-bottom: 28px;
+        }
+
+        .publisher-contact {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 22px;
+            background: rgba(123, 97, 255, 0.15);
+            border: 1px solid rgba(123, 97, 255, 0.3);
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .publisher-contact:hover {
+            background: rgba(123, 97, 255, 0.28);
+            transform: translateY(-2px);
+        }
+
+        .publisher-values {
+            display: grid;
+            gap: 18px;
+        }
+
+        .value-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 18px 20px;
+            background: var(--bg-card2);
+            border-radius: 14px;
+            border: 1px solid rgba(123, 97, 255, 0.14);
+        }
+
+        .value-emoji {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .value-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .value-text {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* ===================== CTA ===================== */
+        .cta-section {
+            padding: 60px 0 110px;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, rgba(123, 97, 255, 0.22), rgba(0, 198, 255, 0.12));
+            border: 1px solid rgba(123, 97, 255, 0.35);
+            border-radius: 28px;
+            padding: 72px 48px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .cta-sub {
+            color: var(--text-secondary);
+            margin-bottom: 36px;
+            font-size: 1.08rem;
+        }
+
+        .store-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            border-top: 1px solid rgba(123, 97, 255, 0.14);
+            padding: 40px 0;
+            background: rgba(4, 4, 10, 0.85);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 0.86rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--mint);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-width: 1024px) {
+            .store-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .scenes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                text-align: center;
+            }
+            .hero-subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .fluid-mode-bar {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-actions, .hero-stats {
+                justify-content: center;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .trust-grid, .publisher-card {
+                grid-template-columns: 1fr;
+            }
+            .publisher-card {
+                padding: 36px;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .store-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .features-grid, .scenes-grid {
+                grid-template-columns: 1fr;
+            }
+            .worlds-box {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Fullscreen Interactive Fluid Canvas -->
+    <canvas id="fluid-bg-canvas"></canvas>
+    <div class="bg-vignette"></div>
+    <div class="mesh-grid"></div>
+
+    <div class="wrapper">
+        <!-- NAV -->
+        <nav>
+            <div class="container">
+                <div class="nav-inner">
+                    <a href="#" class="logo">
+                        <div class="logo-icon"><img src="favicon.png" alt="Fluid Live Wallpaper icon"></div>
+                        <span class="logo-text">Fluid Live Wallpaper</span>
+                    </a>
+                    <ul class="nav-links">
+                        <li><a href="#showcase">Showcase</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#scenes">Live Scenes</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="privacy-policy.html">Privacy</a></li>
+                        <li><a href="terms.html">Terms</a></li>
+                        <li><a href="#download" class="nav-cta">Download Free</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-inner">
+                    <div class="hero-content">
+                        <div class="hero-badge">
+                            <div class="badge-dot"></div>
+                            OpenGL ES 3.0 Engine · 22 Physics Worlds · 100% Offline
+                        </div>
+                        <h1 class="hero-title">
+                            Paint Your Screen<br>
+                            With <span class="gradient-text">Living Light.</span>
+                        </h1>
+                        <p class="hero-subtitle">
+                            Send crystal water ripples over swimming Koi fish, swirl glowing cosmic dust, or ignite rising torch flames. Real-time GPU fluid simulation that reacts to every touch, tilt gravity, and live music beats.
+                        </p>
+
+                        <!-- Interactive Web Water Drop Preset Switcher -->
+                        <div class="fluid-mode-bar" role="group" aria-label="Interactive Water Drop Simulation Presets">
+                            <span class="fluid-mode-label">💧 Water Drop Demo:</span>
+                            <button type="button" class="mode-pill active" data-scene="living_koi" data-title="💧 Water Drops • Living Koi Pond">🐟 Living Koi Pond</button>
+                            <button type="button" class="mode-pill" data-scene="sakura_pond" data-title="🌸 Water Drops • Sakura Pond">🌸 Sakura Petals</button>
+                            <button type="button" class="mode-pill" data-scene="pebble_pond" data-title="🪨 Water Drops • Emerald Pebbles">🪨 River Pebbles</button>
+                            <button type="button" class="mode-pill" data-scene="glowing_ocean" data-title="🪼 Water Drops • Glowing Ocean">🪼 Glowing Ocean</button>
+                        </div>
+
+                        <div class="hero-actions">
+                            <a href="#download" class="btn-primary">
+                                📲 Get it on Google Play
+                            </a>
+                            <a href="#showcase" class="btn-secondary">
+                                🎨 Explore 22 Worlds
+                            </a>
+                        </div>
+
+                        <div class="hero-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">22</div>
+                                <div class="stat-label">Physics Worlds</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">16</div>
+                                <div class="stat-label">Live Pond Scenes</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">120 FPS</div>
+                                <div class="stat-label">GPU Shader Engine</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">16</div>
+                                <div class="stat-label">Languages</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Live Phone Mockup -->
+                    <div class="hero-visual">
+                        <div class="interactive-phone-card">
+                            <div class="phone-screen-wrap" id="phone-playground">
+                                <div class="phone-island"></div>
+                                <div class="phone-hud-pill">
+                                    <span id="hud-mode-title">🌊 Water ripples • Koi Pond</span>
+                                    <span style="color: var(--mint);">LIVE</span>
+                                </div>
+                                <canvas id="phone-fluid-canvas" width="326" height="646"></canvas>
+                                <div class="phone-hint-pill">👆 Touch or drag inside phone to ripple!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6-PANEL 3D STORE SHOWCASE -->
+        <section class="section" id="showcase">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">App Store Preview</span>
+                    <h2 class="section-title">Six dimensions of<br><span class="gradient-text">interactive motion</span></h2>
+                    <p class="section-subtitle">Every touch becomes a wave, a swirl of oil paint, or a gravity well on your Home and Lock screen.</p>
+                </div>
+                <div class="store-strip reveal">
+                    <div class="store-card"><img src="images/01_water.png" alt="Every touch becomes a wave - Koi Pond Water Ripples"></div>
+                    <div class="store-card"><img src="images/02_fluid.png" alt="Paint with living light - Interactive Fluid Wallpaper"></div>
+                    <div class="store-card"><img src="images/03_cosmos.png" alt="Your screen, a living galaxy - Cosmic Dust"></div>
+                    <div class="store-card"><img src="images/04_scenes.png" alt="Find your perfect scene - Live Wallpaper Gallery"></div>
+                    <div class="store-card"><img src="images/05_effects.png" alt="22 worlds, one touch - Fluid Effects"></div>
+                    <div class="store-card"><img src="images/06_controls.png" alt="Your fluid, your rules - Physics Controls"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="section" id="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">Core Capabilities</span>
+                    <h2 class="section-title">Real GPU physics,<br><span class="gradient-text-cyan">crafted for battery life</span></h2>
+                    <p class="section-subtitle">Powered by custom OpenGL ES 3.0 Navier-Stokes and shallow-water refraction shaders.</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-cyan">🐟</div>
+                        <div class="feature-title">3D Koi Ponds & Water Ripples</div>
+                        <p class="feature-desc">Touch to send crystal water waves that refract sunlight caustics over natural river pebbles, cherry petals, and swimming Koi fish.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-purple">✨</div>
+                        <div class="feature-title">22 Living Physics Worlds</div>
+                        <p class="feature-desc">Switch effortlessly between Classic Fluid, Oil Paint, Rising Fire, Orbit Gravity Wells, Bioluminescence, Ferrofluid, Slime, and Cracked Glass.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-rose">🎵</div>
+                        <div class="feature-title">Music & Voice Reactive</div>
+                        <p class="feature-desc">Enable real-time audio reactivity to watch your wallpaper pulse and splash vibrant waves in sync with surrounding music beats.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-amber">🧭</div>
+                        <div class="feature-title">Tilt Gravity & Shake Bursts</div>
+                        <p class="feature-desc">Tilt your phone to shift fluid direction with real accelerometer gravity, shake to splash fresh colors, or double-tap for radial shockwaves.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-emerald">🔋</div>
+                        <div class="feature-title">Smart Battery Saver</div>
+                        <p class="feature-desc">Automatically pauses rendering the instant your screen turns off or another app opens. Choose between Battery Saver, Balanced, and Best Quality.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon icon-indigo">🖼️</div>
+                        <div class="feature-title">Custom Photo Refraction</div>
+                        <p class="feature-desc">Pick any personal photo from your gallery and let water ripples, glowing fluid, or shattered crystal shards refract your image live.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUNDLED LIVE WALLPAPER SCENES -->
+        <section class="section" id="scenes">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">Curated Backdrops</span>
+                    <h2 class="section-title">16 Hand-crafted<br><span class="gradient-text">live scenes included</span></h2>
+                    <p class="section-subtitle">Click any scene below to load it directly into the interactive phone simulator above.</p>
+                </div>
+                <div class="scenes-grid">
+                    <div class="scene-card reveal" data-scene="living_koi" data-mode="koi" data-title="🌊 Living Koi • Emerald Water">
+                        <img src="images/living_koi.png" alt="Living Koi Pond Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ LIVE RIPPLES</span>
+                            <div class="scene-info">
+                                <h3>Living Koi</h3>
+                                <p>Swimming fish & water waves</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="sakura_pond" data-mode="koi" data-title="🌸 Sakura Pond • Cherry Petals">
+                        <img src="images/sakura_pond.png" alt="Sakura Pond Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ LIVE RIPPLES</span>
+                            <div class="scene-info">
+                                <h3>Sakura Pond</h3>
+                                <p>Cherry petals & swimming Koi</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="pebble_pond" data-mode="koi" data-title="🪨 Emerald Pebbles • River Stones">
+                        <img src="images/pebble_pond.png" alt="Emerald Pebbles Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ LIVE RIPPLES</span>
+                            <div class="scene-info">
+                                <h3>Emerald Pebbles</h3>
+                                <p>Sunlit river stones & Koi</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="cosmic_dust" data-mode="cosmos" data-title="🌌 Cosmic Dust • Nebula Swirl">
+                        <img src="images/cosmic_dust.png" alt="Cosmic Dust Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ COSMOS SHADER</span>
+                            <div class="scene-info">
+                                <h3>Cosmic Dust</h3>
+                                <p>Twinkling stardust & nebula</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="glowing_ocean" data-mode="neon" data-title="🪼 Glowing Ocean • Bioluminescence">
+                        <img src="images/glowing_ocean.png" alt="Glowing Ocean Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ BIOLUM SHADER</span>
+                            <div class="scene-info">
+                                <h3>Glowing Ocean</h3>
+                                <p>Pulsing neon jellyfish</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="aurora_lake" data-mode="neon" data-title="🌌 Aurora Lake • Northern Lights">
+                        <img src="images/aurora_lake.png" alt="Aurora Lake Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ NEON SHADER</span>
+                            <div class="scene-info">
+                                <h3>Aurora Lake</h3>
+                                <p>Aurora ribbons & fireflies</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="volcanic_lava" data-mode="fire" data-title="🌋 Volcanic Lava • Rising Embers">
+                        <img src="images/volcanic_lava.png" alt="Volcanic Lava Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ FIRE SHADER</span>
+                            <div class="scene-info">
+                                <h3>Volcanic Lava</h3>
+                                <p>Rising embers & molten magma</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="scene-card reveal" data-scene="ink_bloom" data-mode="neon" data-title="🖋️ Ink Bloom • Golden Motes">
+                        <img src="images/ink_bloom.png" alt="Ink Bloom Scene">
+                        <div class="scene-overlay">
+                            <span class="scene-badge">✨ INK SHADER</span>
+                            <div class="scene-info">
+                                <h3>Ink Bloom</h3>
+                                <p>Golden motes & blooming ink</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 22 PHYSICS WORLDS LIST -->
+        <section class="section">
+            <div class="container">
+                <div class="worlds-box reveal">
+                    <span class="section-label">Complete Simulation Suite</span>
+                    <h2 class="section-title" style="font-size: 2rem;">All 22 GPU Physics Worlds & 16 Languages</h2>
+                    <p style="color: var(--text-secondary); max-width: 700px;">Fine-tune Brush Size, Fade Speed, Swirl Vorticity, Viscosity Thickness, 3D Surface Shading, and Dynamic Color Modes (Time of Day & Battery Level).</p>
+                    <div class="worlds-tags">
+                        <span class="world-tag">🌊 Water Ripples</span>
+                        <span class="world-tag">✨ Classic Fluid</span>
+                        <span class="world-tag">🎨 Oil Paint</span>
+                        <span class="world-tag">🔥 Rising Fire</span>
+                        <span class="world-tag">🌀 Orbit Gravity</span>
+                        <span class="world-tag">🟢 Neon Slime</span>
+                        <span class="world-tag">💡 Lava Lamp</span>
+                        <span class="world-tag">⚡ Bioluminescence</span>
+                        <span class="world-tag">🧲 Ferrofluid</span>
+                        <span class="world-tag">🌌 Cosmic Dust</span>
+                        <span class="world-tag">🐝 Magnetic Swarm</span>
+                        <span class="world-tag">❇️ Sparkling Glitter</span>
+                        <span class="world-tag">🔮 Electric Plume</span>
+                        <span class="world-tag">🌈 Prism Marble</span>
+                        <span class="world-tag">☀️ Sunbeam God Rays</span>
+                        <span class="world-tag">💧 Ink Drop</span>
+                        <span class="world-tag">💎 Cracked Glass</span>
+                        <span class="world-tag">💜 Cyber Neon</span>
+                        <span class="world-tag">🖌️ Paper Ink</span>
+                        <span class="world-tag">☁️ Billowing Smoke</span>
+                        <span class="world-tag">🪞 Liquid Metal</span>
+                        <span class="world-tag">🌋 Molten Lava</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIVACY & TRUST -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-label">Privacy & Security</span>
+                    <h2 class="section-title">100% On-Device.<br><span class="gradient-text-cyan">Zero cloud uploads.</span></h2>
+                </div>
+                <div class="trust-grid">
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🔒</div>
+                        <div>
+                            <div class="trust-title">Personal Photos Never Leave Your Phone</div>
+                            <p class="trust-desc">When you choose a custom background photo from your gallery, it is copied strictly to local app storage for OpenGL ES 3.0 rendering.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🎙️</div>
+                        <div>
+                            <div class="trust-title">Volatile RAM Audio Reactivity</div>
+                            <p class="trust-desc">Microphone access is completely optional. Audio amplitude is analyzed in real-time memory only to trigger color pulses and is never recorded or saved.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">📵</div>
+                        <div>
+                            <div class="trust-title">Works Completely Offline</div>
+                            <p class="trust-desc">All 22 physics shaders and 16 high-resolution scenes run natively on your device GPU without requiring an internet connection.</p>
+                        </div>
+                    </div>
+                    <div class="trust-card reveal">
+                        <div class="trust-icon">🌍</div>
+                        <div>
+                            <div class="trust-title">Localized in 16 Languages</div>
+                            <p class="trust-desc">Native support for English, Vietnamese, Chinese, Japanese, Korean, French, German, Spanish, Hindi, Russian, Portuguese, Arabic, Indonesian, Italian, Turkish, and Thai.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PUBLISHER (KASUMILABS) -->
+        <section class="publisher-section" id="about">
+            <div class="container">
+                <div class="publisher-card reveal">
+                    <div class="publisher-left">
+                        <div class="publisher-logo">🌸</div>
+                        <h2 class="publisher-name">KasumiLabs</h2>
+                        <p class="publisher-tagline">Crafting Elegant Mobile Experiences</p>
+                        <p class="publisher-desc">
+                            KasumiLabs is an independent mobile app development studio passionate about building visually stunning, high-performance apps and utilities. We believe great software should feel alive, respect user privacy by default, and run smoothly on every device.
+                        </p>
+                        <a href="mailto:quang.kasumi@gmail.com" class="publisher-contact">
+                            ✉️ quang.kasumi@gmail.com
+                        </a>
+                    </div>
+                    <div class="publisher-values">
+                        <div class="value-item">
+                            <div class="value-emoji">🎨</div>
+                            <div>
+                                <div class="value-title">Design-First Philosophy</div>
+                                <p class="value-text">We craft tactile, 60/120fps glassmorphic interfaces and real-time GPU shaders that delight at first touch.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">🔒</div>
+                            <div>
+                                <div class="value-title">Privacy by Default</div>
+                                <p class="value-text">We never compromise on user privacy. Your photos, audio, and settings stay strictly on your device.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">⚡</div>
+                            <div>
+                                <div class="value-title">Performance Obsessed</div>
+                                <p class="value-text">Custom OpenGL ES 3.0 shaders with zero-drain sleep states when your screen is off.</p>
+                            </div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-emoji">🌍</div>
+                            <div>
+                                <div class="value-title">Global Accessibility</div>
+                                <p class="value-text">Full 16-language localization to serve users worldwide in their native tongue.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="cta-section" id="download">
+            <div class="container">
+                <div class="cta-card reveal">
+                    <h2 class="cta-title">Ready to bring your screen<br><span class="gradient-text">to life?</span></h2>
+                    <p class="cta-sub">Download Fluid Live Wallpaper for free today. No account, no cloud, pure interactive art.</p>
+                    <div class="store-buttons">
+                        <a href="https://play.google.com/store/apps/details?id=com.example.fluid_wallpaper" style="display:inline-block; transition: transform 0.25s;">
+                            <img src="google_play_badge.svg" alt="Get it on Google Play" style="height: 62px; display: block;">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="container">
+                <div class="footer-inner">
+                    <div class="footer-left">
+                        <a href="#" class="logo">
+                            <div class="logo-icon" style="width:28px;height:28px;"><img src="favicon.png" alt="Fluid Live Wallpaper"></div>
+                            <span class="logo-text" style="font-size:1rem;">Fluid Live Wallpaper</span>
+                        </a>
+                        <span class="footer-copy">© 2026 KasumiLabs. All rights reserved.</span>
+                    </div>
+                    <div class="footer-links">
+                        <a href="privacy-policy.html">Privacy Policy</a>
+                        <a href="terms.html">Terms of Service</a>
+                        <a href="mailto:quang.kasumi@gmail.com">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // 1. Scroll reveal animation
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 60);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        reveals.forEach(el => observer.observe(el));
+
+        // 2. Real Physical 3D Water Drop, Wave Equation Refraction & Caustics Engine
+        // Ported directly from RippleScene.kt & RippleShaders.kt
+        (function () {
+            const bgCanvas = document.getElementById('fluid-bg-canvas');
+            const phoneCanvas = document.getElementById('phone-fluid-canvas');
+            const hudTitle = document.getElementById('hud-mode-title');
+
+            // Load high-res pond & water scenes
+            const sceneFiles = {
+                living_koi: 'images/living_koi.png',
+                sakura_pond: 'images/sakura_pond.png',
+                pebble_pond: 'images/pebble_pond.png',
+                glowing_ocean: 'images/glowing_ocean.png',
+                aurora_lake: 'images/aurora_lake.png',
+                cosmic_dust: 'images/cosmic_dust.png',
+                volcanic_lava: 'images/volcanic_lava.png',
+                ink_bloom: 'images/ink_bloom.png'
+            };
+
+            // Creates a self-contained WebGL (with 2D fallback) Water Drop & Refraction simulator on a canvas
+            function createWaterDropSimulator(canvas, gridW, gridH, options) {
+                const N = gridW * gridH;
+                let hCurr = new Float32Array(N);
+                let hVel = new Float32Array(N);
+                let hNext = new Float32Array(N);
+
+                // Beaded 3D micro water droplets sitting on the glass before rolling/dropping in
+                const beadedDrops = [];
+                const maxBeads = options.isPhone ? 14 : 22;
+                for (let i = 0; i < maxBeads; i++) {
+                    beadedDrops.push({
+                        u: 0.08 + Math.random() * 0.84,
+                        v: 0.08 + Math.random() * 0.84,
+                        r: options.isPhone ? (0.012 + Math.random() * 0.018) : (0.008 + Math.random() * 0.014),
+                        vy: (0.00015 + Math.random() * 0.00045),
+                        wobble: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Inject a physical Gaussian water drop depression into the heightfield
+                function dropWater(u, v, radiusNorm, depth) {
+                    const cx = u * gridW;
+                    const cy = v * gridH;
+                    const aspect = gridW / gridH;
+                    const rad = Math.max(2.2, radiusNorm * Math.min(gridW, gridH));
+                    const rad2 = rad * rad;
+                    const x0 = Math.max(1, Math.floor(cx - rad * 2.6));
+                    const x1 = Math.min(gridW - 2, Math.ceil(cx + rad * 2.6));
+                    const y0 = Math.max(1, Math.floor(cy - rad * 2.6));
+                    const y1 = Math.min(gridH - 2, Math.ceil(cy + rad * 2.6));
+
+                    for (let y = y0; y <= y1; y++) {
+                        const dy = y - cy;
+                        const row = y * gridW;
+                        for (let x = x0; x <= x1; x++) {
+                            const dx = x - cx;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 < rad2 * 6.0) {
+                                // Center drop push + subtle outer capillary ring crest
+                                const g = Math.exp(-d2 / rad2) - 0.28 * Math.exp(-d2 / (rad2 * 2.4));
+                                hCurr[row + x] -= depth * g;
+                            }
+                        }
+                    }
+                }
+
+                // Step the 2D shallow-water wave equation (RippleShaders.STEP)
+                function stepWaves(damping) {
+                    for (let y = 1; y < gridH - 1; y++) {
+                        const row = y * gridW;
+                        const rowT = (y - 1) * gridW;
+                        const rowB = (y + 1) * gridW;
+                        for (let x = 1; x < gridW - 1; x++) {
+                            const idx = row + x;
+                            const h = hCurr[idx];
+                            const avg = 0.25 * (hCurr[idx - 1] + hCurr[idx + 1] + hCurr[rowT + x] + hCurr[rowB + x]);
+                            let v = (hVel[idx] + (avg - h) * 1.85) * damping;
+                            let nh = (h + v) * 0.9992;
+                            hVel[idx] = v;
+                            hNext[idx] = nh;
+                        }
+                    }
+                    // Reflective boundary clamping
+                    const tmp = hCurr;
+                    hCurr = hNext;
+                    hNext = tmp;
+                }
+
+                // Initialize WebGL shader matching RippleShaders.DISPLAY + animated Koi fish & 3D water beads
+                const gl = canvas.getContext('webgl', { alpha: false, antialias: true, premultipliedAlpha: false });
+                let program = null;
+                let heightTex = null;
+                let bgTex = null;
+                let heightBytes = new Uint8Array(N * 4);
+                let uLocs = {};
+                let hasBgLoaded = false;
+
+                if (gl) {
+                    const vsSource = `
+                        attribute vec2 aPos;
+                        varying vec2 vUv;
+                        void main() {
+                            vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+                            gl_Position = vec4(aPos, 0.0, 1.0);
+                        }
+                    `;
+                    const fsSource = `
+                        precision highp float;
+                        varying vec2 vUv;
+                        uniform sampler2D uHeightMap;
+                        uniform sampler2D uBgImage;
+                        uniform bool uHasBg;
+                        uniform vec2 uTexel;
+                        uniform vec2 uAspect;
+                        uniform float uTime;
+                        uniform int uWithSakura;
+
+                        // Decodes signed height and curvature packed into RGBA8
+                        float sampleH(vec2 uv) {
+                            vec4 c = texture2D(uHeightMap, clamp(uv, 0.0, 1.0));
+                            return ((c.r + c.g / 255.0) - 0.5) * 4.0;
+                        }
+
+                        // Procedural swimming Koi fish with wagging tail & soft floor shadow (from Shaders.kt)
+                        void drawKoi(vec2 p, vec2 center, float dirAngle, float scale, float phase, vec3 bodyPrimary, vec3 bodySecondary, inout vec3 pondColor) {
+                            vec2 rel = (p - center) / scale;
+                            float c = cos(-dirAngle);
+                            float s = sin(-dirAngle);
+                            vec2 q = vec2(rel.x * c - rel.y * s, rel.x * s + rel.y * c);
+                            if (abs(q.x) > 1.6 || abs(q.y) > 0.9) return;
+
+                            vec2 sq = q - vec2(-0.08, -0.12);
+                            float sWag = sin(uTime * 6.5 + phase - sq.x * 3.8) * 0.14 * smoothstep(0.35, -1.1, sq.x);
+                            float sHalfW = 0.27 * smoothstep(-1.25, 0.25, sq.x) * smoothstep(0.85, 0.1, sq.x);
+                            float shadowMask = smoothstep(sHalfW + 0.12, sHalfW - 0.06, abs(sq.y - sWag))
+                                * smoothstep(-1.25, -0.85, sq.x) * smoothstep(0.85, 0.45, sq.x);
+                            pondColor *= 1.0 - shadowMask * 0.42;
+
+                            float wag = sin(uTime * 6.5 + phase - q.x * 3.8) * 0.15 * smoothstep(0.35, -1.1, q.x);
+                            float y = q.y - wag;
+
+                            float bodyW = 0.26 * smoothstep(-0.95, 0.25, q.x) * (1.0 - 0.55 * smoothstep(0.25, 0.78, q.x));
+                            float inSpine = smoothstep(-0.95, -0.7, q.x) * smoothstep(0.78, 0.52, q.x);
+                            float bodyMask = smoothstep(bodyW + 0.025, bodyW - 0.02, abs(y)) * inSpine;
+
+                            vec2 finQ = vec2(q.x - 0.15, abs(y) - bodyW * 0.85);
+                            float finDist = length(finQ * vec2(1.4, 2.2));
+                            float finMask = smoothstep(0.24, 0.08, finDist) * smoothstep(-0.02, 0.06, finQ.y);
+
+                            float tailSpread = smoothstep(-0.65, -1.25, q.x);
+                            float tailW = 0.28 * tailSpread;
+                            float tailFork = 0.08 * smoothstep(-0.9, -1.25, q.x);
+                            float tailMask = smoothstep(tailW + 0.03, tailW - 0.02, abs(abs(y) - tailFork))
+                                * smoothstep(-1.28, -1.05, q.x) * smoothstep(-0.6, -0.8, q.x);
+
+                            float spotNoise = sin(q.x * 7.5 + phase) * cos(y * 11.0 - phase * 0.7);
+                            float spot = smoothstep(0.05, 0.25, spotNoise);
+                            vec3 koiCol = mix(bodyPrimary, bodySecondary, spot);
+                            float ridge = smoothstep(bodyW, 0.0, abs(y));
+                            koiCol *= 0.80 + 0.36 * ridge;
+
+                            vec3 finCol = mix(bodyPrimary, vec3(1.0, 0.96, 0.92), 0.55);
+                            pondColor = mix(pondColor, finCol, clamp(finMask + tailMask, 0.0, 1.0) * 0.72);
+                            pondColor = mix(pondColor, koiCol, bodyMask);
+                        }
+
+                        vec3 floorAt(vec2 uv) {
+                            vec2 clampedUv = clamp(uv, 0.0, 1.0);
+                            vec3 base = uHasBg
+                                ? texture2D(uBgImage, clampedUv).rgb * 0.92
+                                : mix(vec3(0.02, 0.13, 0.17), vec3(0.04, 0.24, 0.28), clampedUv.y);
+
+                            vec2 p = clampedUv * uAspect;
+                            for (int i = 0; i < 4; i++) {
+                                float fi = float(i);
+                                float dir = (i == 0 || i == 2) ? 1.0 : -1.0;
+                                float speed = (0.24 + 0.045 * fi) * dir;
+                                float t = uTime * speed + fi * 1.9;
+                                vec2 center = vec2(
+                                    0.5 + 0.32 * cos(t) + 0.07 * sin(t * 2.0 + fi),
+                                    0.5 + 0.33 * sin(t * 0.8 + fi * 1.3)
+                                ) * uAspect;
+                                vec2 vel = vec2(
+                                    -0.32 * sin(t) + 0.14 * cos(t * 2.0 + fi),
+                                    0.33 * 0.8 * cos(t * 0.8 + fi * 1.3)
+                                ) * speed;
+                                float angle = atan(vel.y, vel.x);
+                                vec3 primary = (i == 0 || i == 3) ? vec3(0.98, 0.96, 0.93) : vec3(1.0, 0.44, 0.08);
+                                vec3 secondary = (i == 0 || i == 3) ? vec3(0.94, 0.18, 0.08) : vec3(0.98, 0.95, 0.90);
+                                drawKoi(p, center, angle, 0.125 + 0.01 * fi, fi * 2.4, primary, secondary, base);
+                            }
+                            return base;
+                        }
+
+                        void main() {
+                            float h = sampleH(vUv);
+                            float L = sampleH(vUv - vec2(uTexel.x, 0.0));
+                            float R = sampleH(vUv + vec2(uTexel.x, 0.0));
+                            float T = sampleH(vUv - vec2(0.0, uTexel.y));
+                            float B = sampleH(vUv + vec2(0.0, uTexel.y));
+
+                            // Surface normal from heightfield finite differences (RippleShaders.DISPLAY)
+                            float slopeScale = 3.6;
+                            vec3 normal = normalize(vec3(-(R - L) * slopeScale, -(B - T) * slopeScale, 1.0));
+
+                            // Optical background refraction through water waves
+                            vec2 refractedUv = vUv + normal.xy * 0.048;
+                            vec3 color = floorAt(refractedUv);
+
+                            // Sunlight lens caustics gathered under wave crests
+                            float curvature = (L + R + T + B - 4.0 * h) * slopeScale;
+                            float caustic = clamp(-curvature * 2.4, -0.42, 1.15);
+                            color *= 1.0 + caustic * vec3(0.75, 0.96, 1.0);
+
+                            // Crisp Fresnel + dual specular water-drop glints
+                            vec3 light1 = normalize(vec3(-0.42, -0.55, 1.0));
+                            vec3 light2 = normalize(vec3(0.45, 0.38, 1.0));
+                            float spec1 = pow(max(reflect(-light1, normal).z, 0.0), 72.0);
+                            float spec2 = pow(max(reflect(-light2, normal).z, 0.0), 36.0);
+                            float fresnel = pow(1.0 - max(normal.z, 0.0), 3.0);
+
+                            color += vec3(0.95, 0.99, 1.0) * spec1 * 0.95;
+                            color += vec3(0.25, 0.88, 1.0) * spec2 * 0.38;
+                            color = mix(color, vec3(0.55, 0.92, 1.0), fresnel * 0.25);
+
+                            gl_FragColor = vec4(color, 1.0);
+                        }
+                    `;
+
+                    function compile(type, src) {
+                        const s = gl.createShader(type);
+                        gl.shaderSource(s, src);
+                        gl.compileShader(s);
+                        return s;
+                    }
+                    program = gl.createProgram();
+                    gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+                    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+                    gl.linkProgram(program);
+                    gl.useProgram(program);
+
+                    const quadBuf = gl.createBuffer();
+                    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+                    const aPos = gl.getAttribLocation(program, 'aPos');
+                    gl.enableVertexAttribArray(aPos);
+                    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+                    function makeTex() {
+                        const t = gl.createTexture();
+                        gl.bindTexture(gl.TEXTURE_2D, t);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                        return t;
+                    }
+                    heightTex = makeTex();
+                    bgTex = makeTex();
+
+                    uLocs = {
+                        uHeightMap: gl.getUniformLocation(program, 'uHeightMap'),
+                        uBgImage: gl.getUniformLocation(program, 'uBgImage'),
+                        uHasBg: gl.getUniformLocation(program, 'uHasBg'),
+                        uTexel: gl.getUniformLocation(program, 'uTexel'),
+                        uAspect: gl.getUniformLocation(program, 'uAspect'),
+                        uTime: gl.getUniformLocation(program, 'uTime')
+                    };
+                }
+
+                function setBackgroundImage(srcUrl) {
+                    const img = new Image();
+                    img.onload = () => {
+                        if (!gl) return;
+                        gl.bindTexture(gl.TEXTURE_2D, bgTex);
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+                        hasBgLoaded = true;
+                    };
+                    img.src = srcUrl;
+                }
+
+                let elapsed = 0;
+                function renderFrame(dt) {
+                    elapsed += dt;
+
+                    // 2 substeps per frame for crisp wave propagation speed
+                    stepWaves(0.986);
+                    stepWaves(0.986);
+
+                    // Occasional gentle beaded droplet sliding and dripping into the water
+                    for (let i = 0; i < beadedDrops.length; i++) {
+                        const b = beadedDrops[i];
+                        b.v += b.vy;
+                        if (Math.random() < 0.004 || b.v > 0.94) {
+                            dropWater(b.u, b.v, b.r * 1.4, 0.95);
+                            b.u = 0.08 + Math.random() * 0.84;
+                            b.v = 0.06 + Math.random() * 0.35;
+                        }
+                    }
+
+                    if (!gl) return;
+
+                    // Pack signed float height [-2..+2] into 16-bit RG channels of heightBytes
+                    for (let i = 0; i < N; i++) {
+                        let norm = Math.max(0.0, Math.min(0.9999, hCurr[i] * 0.25 + 0.5));
+                        let scaled = norm * 65535.0;
+                        let hi = Math.floor(scaled / 256.0);
+                        let lo = Math.floor(scaled - hi * 256.0);
+                        const p = i * 4;
+                        heightBytes[p] = hi;
+                        heightBytes[p + 1] = lo;
+                        heightBytes[p + 2] = 0;
+                        heightBytes[p + 3] = 255;
+                    }
+
+                    // Also super-impose 3D spherical beaded water droplets onto the heightfield
+                    const aspect = canvas.width / Math.max(1, canvas.height);
+                    for (let i = 0; i < beadedDrops.length; i++) {
+                        const b = beadedDrops[i];
+                        const cx = Math.floor(b.u * gridW);
+                        const cy = Math.floor(b.v * gridH);
+                        const rx = Math.max(2, Math.floor(b.r * gridW));
+                        const ry = Math.max(2, Math.floor(b.r * gridW * aspect));
+                        for (let dy = -ry; dy <= ry; dy++) {
+                            const y = cy + dy;
+                            if (y <= 0 || y >= gridH - 1) continue;
+                            for (let dx = -rx; dx <= rx; dx++) {
+                                const x = cx + dx;
+                                if (x <= 0 || x >= gridW - 1) continue;
+                                const nx = dx / rx;
+                                const ny = dy / ry;
+                                const r2 = nx * nx + ny * ny;
+                                if (r2 < 1.0) {
+                                    const dome = Math.sqrt(1.0 - r2) * 0.65;
+                                    const idx = y * gridW + x;
+                                    let norm = Math.max(0.0, Math.min(0.9999, (hCurr[idx] + dome) * 0.25 + 0.5));
+                                    let scaled = norm * 65535.0;
+                                    let hi = Math.floor(scaled / 256.0);
+                                    let lo = Math.floor(scaled - hi * 256.0);
+                                    const p = idx * 4;
+                                    heightBytes[p] = hi;
+                                    heightBytes[p + 1] = lo;
+                                }
+                            }
+                        }
+                    }
+
+                    gl.viewport(0, 0, canvas.width, canvas.height);
+                    gl.useProgram(program);
+
+                    gl.activeTexture(gl.TEXTURE0);
+                    gl.bindTexture(gl.TEXTURE_2D, heightTex);
+                    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gridW, gridH, 0, gl.RGBA, gl.UNSIGNED_BYTE, heightBytes);
+                    gl.uniform1i(uLocs.uHeightMap, 0);
+
+                    gl.activeTexture(gl.TEXTURE1);
+                    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+                    gl.uniform1i(uLocs.uBgImage, 1);
+
+                    gl.uniform1i(uLocs.uHasBg, hasBgLoaded ? 1 : 0);
+                    gl.uniform2f(uLocs.uTexel, 1.0 / gridW, 1.0 / gridH);
+                    const minSide = Math.min(canvas.width, canvas.height);
+                    gl.uniform2f(uLocs.uAspect, canvas.width / minSide, canvas.height / minSide);
+                    gl.uniform1f(uLocs.uTime, elapsed);
+
+                    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                }
+
+                return { dropWater, renderFrame, setBackgroundImage };
+            }
+
+            // Resize fullscreen background canvas
+            function resizeBg() {
+                bgCanvas.width = Math.min(960, Math.floor(window.innerWidth * 0.65));
+                bgCanvas.height = Math.min(600, Math.floor(window.innerHeight * 0.65));
+            }
+            window.addEventListener('resize', resizeBg);
+            resizeBg();
+
+            const phoneSim = createWaterDropSimulator(phoneCanvas, 160, 310, { isPhone: true });
+            const bgSim = createWaterDropSimulator(bgCanvas, 200, 125, { isPhone: false });
+
+            phoneSim.setBackgroundImage(sceneFiles.living_koi);
+            bgSim.setBackgroundImage(sceneFiles.living_koi);
+
+            // Initial water drops so the pond immediately shimmers with caustics
+            for (let i = 0; i < 5; i++) {
+                phoneSim.dropWater(0.2 + Math.random() * 0.6, 0.2 + Math.random() * 0.6, 0.035, 1.35);
+                bgSim.dropWater(0.15 + Math.random() * 0.7, 0.15 + Math.random() * 0.7, 0.03, 1.2);
+            }
+
+            // Interactive touch / drag water drops inside Phone Playground
+            let lastU = 0.5, lastV = 0.5;
+            function pointerDropOnPhone(e, isTap) {
+                const rect = phoneCanvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const u = Math.max(0.03, Math.min(0.97, (clientX - rect.left) / rect.width));
+                const v = Math.max(0.03, Math.min(0.97, (clientY - rect.top) / rect.height));
+                const speed = Math.hypot(u - lastU, v - lastV);
+                lastU = u;
+                lastV = v;
+                phoneSim.dropWater(u, v, isTap ? 0.038 : 0.025, isTap ? 1.55 : Math.min(1.25, 0.45 + speed * 14.0));
+            }
+
+            phoneCanvas.addEventListener('pointerdown', (e) => pointerDropOnPhone(e, true));
+            phoneCanvas.addEventListener('pointermove', (e) => pointerDropOnPhone(e, false));
+
+            // Ambient water drops when moving mouse anywhere on the page
+            let lastBgDrop = 0;
+            window.addEventListener('pointermove', (e) => {
+                const now = performance.now();
+                if (now - lastBgDrop > 45) {
+                    lastBgDrop = now;
+                    const u = e.clientX / Math.max(1, window.innerWidth);
+                    const v = e.clientY / Math.max(1, window.innerHeight);
+                    bgSim.dropWater(u, v, 0.024, 0.95);
+                }
+            });
+            window.addEventListener('pointerdown', (e) => {
+                const u = e.clientX / Math.max(1, window.innerWidth);
+                const v = e.clientY / Math.max(1, window.innerHeight);
+                bgSim.dropWater(u, v, 0.035, 1.45);
+            });
+
+            // Switch water scenes from top preset pills
+            document.querySelectorAll('.mode-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-pill').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const sc = btn.dataset.scene || 'living_koi';
+                    const url = sceneFiles[sc] || sceneFiles.living_koi;
+                    phoneSim.setBackgroundImage(url);
+                    bgSim.setBackgroundImage(url);
+                    hudTitle.textContent = btn.dataset.title || '💧 Water Drops • Koi Pond';
+                    for (let i = 0; i < 4; i++) {
+                        phoneSim.dropWater(0.25 + Math.random() * 0.5, 0.25 + Math.random() * 0.5, 0.038, 1.45);
+                    }
+                });
+            });
+
+            // Clicking any gallery scene card loads it into the water-drop simulator
+            document.querySelectorAll('.scene-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const sc = card.dataset.scene || 'living_koi';
+                    const url = sceneFiles[sc] || sceneFiles.living_koi;
+                    phoneSim.setBackgroundImage(url);
+                    bgSim.setBackgroundImage(url);
+                    hudTitle.textContent = card.dataset.title || '💧 Water Drops';
+                    document.querySelectorAll('.mode-pill').forEach(b => {
+                        b.classList.toggle('active', b.dataset.scene === sc);
+                    });
+                    document.getElementById('phone-playground').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    for (let i = 0; i < 5; i++) {
+                        phoneSim.dropWater(0.25 + Math.random() * 0.5, 0.25 + Math.random() * 0.5, 0.04, 1.5);
+                    }
+                });
+            });
+
+            // 60fps simulation loop with natural raindrops & swimming Koi wakes
+            let frameCount = 0;
+            function animate() {
+                frameCount++;
+                // Gentle rain droplets falling onto the phone pond
+                if (frameCount % 22 === 0) {
+                    phoneSim.dropWater(
+                        0.1 + Math.random() * 0.8,
+                        0.1 + Math.random() * 0.8,
+                        0.022 + Math.random() * 0.018,
+                        0.75 + Math.random() * 0.65
+                    );
+                }
+                // Gentle rain droplets on fullscreen background
+                if (frameCount % 34 === 0) {
+                    bgSim.dropWater(
+                        0.08 + Math.random() * 0.84,
+                        0.08 + Math.random() * 0.84,
+                        0.02 + Math.random() * 0.015,
+                        0.7 + Math.random() * 0.5
+                    );
+                }
+
+                phoneSim.renderFrame(0.016);
+                bgSim.renderFrame(0.016);
+                requestAnimationFrame(animate);
+            }
+            animate();
+        })();
+    </script>
+</body>
+
+</html>

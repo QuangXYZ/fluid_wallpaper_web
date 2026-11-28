@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy – Fluid Live Wallpaper | KasumiLabs</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="description"
+        content="Official Privacy Policy for Fluid Live Wallpaper by KasumiLabs. 100% On-Device OpenGL ES 3.0 processing, zero cloud uploads, local custom photos, and volatile-RAM audio reactivity.">
+    <style>
+        :root {
+            --primary: #7B61FF;
+            --primary-light: #A78BFA;
+            --secondary: #00C6FF;
+            --mint: #00F5A0;
+            --bg-dark: #07070D;
+            --bg-card: #10101C;
+            --bg-card2: #161626;
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
+            --border: rgba(123, 97, 255, 0.24);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.8;
+            color: var(--text-primary);
+            background: var(--bg-dark);
+            padding: 96px 20px 60px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 14px 24px;
+            background: rgba(7, 7, 13, 0.85);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            max-width: 860px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        .brand img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--mint);
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 48px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 245, 160, 0.12);
+            border: 1px solid rgba(0, 245, 160, 0.35);
+            color: var(--mint);
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 100px;
+            letter-spacing: 0.6px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2.2em;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            color: var(--primary-light);
+            font-size: 1.4em;
+            margin-top: 34px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            text-align: justify;
+        }
+
+        ul {
+            margin-left: 26px;
+            margin-bottom: 18px;
+            color: var(--text-secondary);
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        .last-updated {
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 28px;
+            font-size: 0.92rem;
+        }
+
+        .highlight {
+            background: rgba(123, 97, 255, 0.12);
+            padding: 18px 22px;
+            border-left: 4px solid var(--mint);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .highlight p {
+            margin-bottom: 0;
+        }
+
+        .contact {
+            margin-top: 36px;
+            padding: 26px;
+            background: var(--bg-card2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .contact h2 {
+            margin-top: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            max-width: 860px;
+            margin: 32px auto 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 26px 20px;
+            }
+            h1 {
+                font-size: 1.65em;
+            }
+            h2 {
+                font-size: 1.22em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="index.html" class="brand">
+                <img src="favicon.png" alt="Fluid Live Wallpaper">
+                <span>Fluid Live Wallpaper</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="privacy-policy.html" class="active">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <span class="badge">100% On-Device Privacy</span>
+        <h1>Privacy Policy</h1>
+        <p class="last-updated"><strong>Last updated:</strong> November 28, 2026</p>
+
+        <p><strong>KasumiLabs</strong> ("we", "us", or "our") respects the privacy of our users. This Privacy Policy explains how we handle, process, and safeguard your information when you use the <strong>Fluid Live Wallpaper</strong> mobile application (the "Application"). Please read this Privacy Policy carefully. <strong>IF YOU DO NOT AGREE WITH THE TERMS OF THIS PRIVACY POLICY, PLEASE DO NOT ACCESS OR USE THE APPLICATION.</strong></p>
+
+        <p>We reserve the right to make changes to this Privacy Policy at any time and for any reason. We will alert you about any changes by updating the "Last updated" date of this Privacy Policy. You are encouraged to periodically review this Privacy Policy to stay informed of updates.</p>
+
+        <div class="highlight">
+            <p><strong>Summary at a Glance:</strong> Fluid Live Wallpaper operates <strong>100% offline and locally on your device</strong>. We do not collect, upload, store, or sell your personal information, custom background photos, or microphone audio on any external servers.</p>
+        </div>
+
+        <h2>1. Information Collection and On-Device Processing</h2>
+        <p><strong>Fluid Live Wallpaper does NOT collect any personally identifiable information (PII).</strong> The Application is an interactive OpenGL ES 3.0 live wallpaper engine that runs entirely on your device's local GPU and CPU.</p>
+
+        <p>The Application stores the following preferences <strong>locally on your device only</strong> (via Android SharedPreferences and internal application storage):</p>
+        <ul>
+            <li>Your selected physics world (e.g., Water Ripples, Classic Fluid, Oil Paint, Fire, Cosmic Dust) and color palette settings.</li>
+            <li>Custom physics slider values (brush size, fade speed, swirl vorticity, viscosity thickness, 3D shading, and render quality mode).</li>
+            <li>Your preferred display language (among the 16 supported languages) and onboarding completion flag.</li>
+            <li>A local copy of any custom background image you explicitly choose from your gallery so the live wallpaper renderer can display it.</li>
+        </ul>
+
+        <h2>2. Custom Background Photos (Photo Picker)</h2>
+        <p>Fluid Live Wallpaper allows you to optionally select a personal photo from your device gallery to place underneath the interactive fluid, water ripples, or cracked glass effects.</p>
+        <ul>
+            <li>When you pick a photo, the system photo picker grants one-time read access to the selected image file.</li>
+            <li>The image is copied strictly into the Application's private internal storage directory on your phone so the OpenGL ES 3.0 wallpaper service can render it on your Home and Lock screen.</li>
+            <li><strong>Your photos never leave your device</strong> and are never uploaded, analyzed in the cloud, or shared with any third party. You can remove the custom photo at any time with a single tap inside the app.</li>
+        </ul>
+
+        <h2>3. Microphone Permission (Music &amp; Voice Reactivity)</h2>
+        <p>The Application includes an optional <strong>"Music &amp; voice reactive"</strong> feature that pulses fluid colors and water waves in sync with surrounding sound beats.</p>
+        <ul>
+            <li>The <code>android.permission.RECORD_AUDIO</code> permission is <strong>strictly optional</strong> and is only requested if you manually toggle on the "Music &amp; voice reactive" switch in the Sensors tab.</li>
+            <li>When enabled, raw audio amplitude levels are sampled in real-time volatile memory (RAM) solely to calculate visual beat impulses for the fluid shader.</li>
+            <li><strong>Audio is NEVER recorded, saved to disk, transcribed, or transmitted</strong> over the network. The audio buffer is immediately discarded frame-by-frame in memory and stops the instant the wallpaper is hidden or the toggle is switched off.</li>
+        </ul>
+
+        <h2>4. Device Sensors &amp; Battery State</h2>
+        <p>To deliver realistic physical interactions, the Application reads standard hardware states locally in real time:</p>
+        <ul>
+            <li><strong>Accelerometer Sensor:</strong> Used for "Tilt gravity" (allowing fluid to flow in the direction you tilt your phone) and "Shake burst" (splashing fresh colors when you shake your device).</li>
+            <li><strong>Battery &amp; Charging Status:</strong> Used for the "Charging energy flow" effect when plugging in a power cable and for the optional "Battery level" dynamic color mode.</li>
+        </ul>
+        <p>Sensor and battery readings are processed strictly in real time on your device and are never logged or transmitted anywhere.</p>
+
+        <h2>5. Third-Party Services</h2>
+        <p>The Application is distributed via Google Play and uses standard platform services provided by Google:</p>
+        <ul>
+            <li><a href="https://www.google.com/policies/privacy/" target="_blank" rel="noopener noreferrer">Google Play Services</a> (for app distribution, updates, and in-app store rating intents)</li>
+        </ul>
+        <p>This Privacy Policy does not apply to the third-party mobile store from which you install the Application. We are not responsible for any data collected directly by Google Play.</p>
+
+        <h2>6. Security</h2>
+        <p>We value your trust in using our Application. Because all shader rendering, photo refraction, and audio beat detection happen 100% locally on your device without any external server transmission, your data remains completely under your physical control.</p>
+
+        <h2>7. Children's Privacy</h2>
+        <p>This Application does not collect personally identifiable information from anyone, including children under the age of 13. Complete compliance with COPPA and GDPR children's privacy protections is maintained by our zero-data-collection architecture.</p>
+
+        <h2>8. Your Data Rights &amp; Control</h2>
+        <p>Since all settings and custom background images are stored locally on your device, you have total control at all times:</p>
+        <ul>
+            <li><strong>Remove Custom Photo:</strong> Tap "Remove" under the Background Photo section in the app to delete your custom backdrop file immediately.</li>
+            <li><strong>Revoke Microphone Access:</strong> Turn off "Music &amp; voice reactive" in the app or revoke Microphone permission at any time in your Android System Settings.</li>
+            <li><strong>Reset Defaults:</strong> Use "Reset Default Wallpaper" in Settings to restore the default Koi Pond preset.</li>
+            <li><strong>Complete Removal:</strong> Uninstalling the Application permanently deletes all locally stored preferences and cached background images.</li>
+        </ul>
+
+        <h2>9. Changes to This Privacy Policy</h2>
+        <p>We may update our Privacy Policy from time to time. You are advised to review this page periodically for any changes. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last updated" date above.</p>
+
+        <div class="contact">
+            <h2>10. Contact Us</h2>
+            <p>If you have any questions or suggestions about our Privacy Policy, please do not hesitate to contact us:</p>
+            <p><strong>Developer:</strong> KasumiLabs</p>
+            <p><strong>Email:</strong> <a href="mailto:quang.kasumi@gmail.com">quang.kasumi@gmail.com</a></p>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 KasumiLabs. All rights reserved. · <a href="index.html">Home</a> · <a href="terms.html">Terms of Service</a>
+    </footer>
+</body>
+
+</html>
